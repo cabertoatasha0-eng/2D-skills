@@ -1,0 +1,24 @@
+---
+name: 3d-threejs-story
+description: Renders a 1080x1920 30fps stylized 3D animated short using Three.js, headless Chromium/Playwright, and FFmpeg. Use when the user asks for 3D character animation, Pixar-style 3D scenes, or 3D vertical videos.
+---
+
+# /3d-threejs-story
+
+## Requirements
+- Node.js 18+ with `playwright` installed (`npm i -D playwright`)
+- `ffmpeg` available on PATH
+
+## Visual & 3D Direction
+- **Resolution & Frame Rate:** `1080x1920` (9:16 vertical), `30 fps`, `12–25 seconds` unless specified.
+- **Stylized 3D Look:** Build charming, tactile 3D characters and props using layered smooth primitives (`SphereGeometry`, `CapsuleGeometry`, `CylinderGeometry`, rounded `ExtrudeGeometry`) with `MeshStandardMaterial` (`roughness: 0.45–0.75`, subtle subsurface-feel warm colors) and expressive oversized eyes with specular catchlights.
+- **Three-Point Lighting & Depth:** Add a warm key `DirectionalLight` with soft shadows (`PCFSoftShadowMap`), a cool sky/ground `HemisphereLight`, a rim light behind the character for silhouette separation, and subtle exponential depth fog (`THREE.FogExp2`).
+- **Camera & Acting:** Use smooth eased camera dollies/pushes (`PerspectiveCamera`, `fov: 38`) and squash-and-stretch + secondary overlap motion on characters rather than stiff linear movement.
+
+## Workflow
+1. **Beat Sheet:** Break the story into 4–5 timed visual beats (Hook, Setup, Action, Twist, Punchline) with concise on-screen captions (1–4 words per beat) placed in the safe zone (`y = 1520`).
+2. **Build Deterministic Scene (`scene3d.html`):** Load Three.js via CDN or local `node_modules/three`, construct the 3D characters, environment, and lighting, and expose `window.renderFrame(frameIndex, totalFrames)` so every frame renders deterministically without `requestAnimationFrame` drift.
+3. **Render Frames:** Step `frameIndex` from `0` to `durationSeconds * 30` in headless Chromium (`1080x1920`, WebGL enabled via `--use-gl=angle --use-angle=swiftshader` if headless GPU is unavailable) and save `frames/frame_%04d.png`.
+4. **Encode MP4:** Run:
+   `ffmpeg -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 output.mp4`
+5. **Inspect & Clean Up:** Check 3 rendered frames (start, midpoint, climax) to confirm clean lighting and readable captions, delete temporary PNG frames, and return `output.mp4`.
