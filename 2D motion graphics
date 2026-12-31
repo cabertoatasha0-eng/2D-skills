@@ -1,0 +1,22 @@
+---
+name: 2d-motion-graphics
+description: Generates flat 2D vector motion graphics, animated charts, and clean visual explainers as 1080x1920 30fps MP4 videos using SVG/Canvas and FFmpeg. Use for flat 2D animation, data stories, or infographic reels.
+---
+
+# /2d-motion-graphics
+
+## Requirements
+- Node.js 18+ with `playwright` installed
+- `ffmpeg` available on PATH
+
+## Visual Rules
+- **Resolution & Frame Rate:** `1080x1920` (9:16 vertical), `30 fps`, `8–15 seconds` unless specified.
+- **Palette:** Deep dark-slate or rich navy background (`#0F172A`) with high-contrast flat vector shapes (`#38BDF8`, `#FACC15`, `#F43F5E`, `#4ADE80`) and clean sans-serif typography.
+- **Motion Principles:** Never move elements linearly. Use cubic-bezier ease-out (`1 - Math.pow(1 - t, 3)`) for entrances, spring overshoot for callout badges, and staggered 4–6 frame delays between grouped shapes.
+- **Data Integrity:** If plotting numbers or comparisons, confirm real figures with the user or cite sources rather than inventing statistics.
+
+## Steps
+1. **Storyboard JSON:** Define scenes, timestamps, colors, and easing curves in `scene.json`.
+2. **Deterministic Renderer:** Build `scene.html` reading `scene.json` and exposing `window.seekToFrame(f)` so every frame renders deterministically without `requestAnimationFrame` drift.
+3. **Capture & Stitch:** Capture PNG frames via headless Chromium (`1080x1920`) and stitch with `ffmpeg -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p output.mp4`.
+4. **Clean Up:** Remove temporary PNG frames after verifying `output.mp4` plays cleanly.
